@@ -1,0 +1,22 @@
+name: Test source
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check public files
+        run: python3 scripts/check-publication.py
+      - name: Swift unit tests
+        run: swift test
+      - name: Build local app
+        run: scripts/build-local.sh
+      - name: Subprocess and installer tests
+        run: |
+          python3 Tests/DotIntegrationTests.py
+          python3 Tests/InstallerTests.py
+          python3 Tests/PublicationTests.py
